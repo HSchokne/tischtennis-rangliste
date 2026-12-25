@@ -1,3 +1,13 @@
 spring:
   application:
     name: ranking
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:localhost}:3306/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
