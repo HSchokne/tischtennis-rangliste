@@ -17,7 +17,7 @@ public class Player {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private long id;
+  private Long id;
 
   @Column(nullable = false, unique = true, length = 200)
   private String name;
@@ -26,17 +26,17 @@ public class Player {
   private int rating;
 
   @Column(nullable = false, updatable = false)
-  private Instant created_at;
+  private Instant createdAt;
 
   protected Player() {}
 
-  public Player(String name, Instant created_at) {
+  public Player(String name, Instant createdAt) {
     this.name = name;
-    this.created_at = created_at;
+    this.createdAt = createdAt;
     this.rating = INITIAL_RATING;
   }
 
-  public long getId() {
+  public Long getId() {
     return id;
   }
 
@@ -48,7 +48,7 @@ public class Player {
     return rating;
   }
 
-  public Instant getCreated_at() {
-    return created_at;
+  public Instant getCreatedAt() {
+    return createdAt;
   }
 }
