@@ -1,0 +1,30 @@
+package com.example.ranking.service;
+
+import com.example.ranking.domain.Player;
+import com.example.ranking.dto.CreatePlayerRequest;
+import com.example.ranking.dto.PlayerResponse;
+import com.example.ranking.repository.PlayerRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+
+@Service
+public class PlayerService {
+
+  private final PlayerRepository playerRepository;
+
+  public PlayerService(PlayerRepository playerRepository) {
+    this.playerRepository = playerRepository;
+  }
+
+  @Transactional
+  public PlayerResponse create(CreatePlayerRequest request) {
+    String name = request.name().strip();
+    if (playerRepository.existsByName(name)) {
+      throw new DuplicatePlayerNameException(name);
+    }
+    Player player = playerRepository.save(new Player(name, Instant.now()));
+    return PlayerResponse.from(player);
+  }
+}

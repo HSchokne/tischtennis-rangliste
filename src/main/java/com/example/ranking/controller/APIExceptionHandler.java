@@ -1,0 +1,17 @@
+package com.example.ranking.controller;
+
+import com.example.ranking.service.DuplicatePlayerNameException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+@RestControllerAdvice
+public class APIExceptionHandler extends ResponseEntityExceptionHandler {
+
+  @ExceptionHandler
+  public ProblemDetail handleDuplicateName(DuplicatePlayerNameException exception) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+  }
+}
