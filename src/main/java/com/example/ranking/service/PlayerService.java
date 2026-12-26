@@ -27,4 +27,12 @@ public class PlayerService {
     Player player = playerRepository.save(new Player(name, Instant.now()));
     return PlayerResponse.from(player);
   }
+
+  @Transactional(readOnly = true)
+  public PlayerResponse get(Long id) {
+    return playerRepository
+        .findById(id)
+        .map(PlayerResponse::from)
+        .orElseThrow(() -> new PlayerNotFoundException(id));
+  }
 }

@@ -1,6 +1,7 @@
 package com.example.ranking.controller;
 
 import com.example.ranking.service.DuplicatePlayerNameException;
+import com.example.ranking.service.PlayerNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,5 +14,10 @@ public class APIExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   public ProblemDetail handleDuplicateName(DuplicatePlayerNameException exception) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+  }
+
+  @ExceptionHandler
+  public ProblemDetail handlePlayerNotFound(PlayerNotFoundException exception) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
   }
 }

@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,5 +54,20 @@ class PlayerApiTest {
   void rejectsDuplicateName() throws Exception {
     createPlayer("Alice").andExpect(status().isCreated());
     createPlayer("Alice").andExpect(status().isConflict());
+  }
+
+  @Test
+  void returnsPlayerById() throws Exception {
+    String location = createPlayer("Alice").andReturn().getResponse().getHeader("Location");
+
+    mockMvc
+        .perform(get(location))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Alice"));
+  }
+
+  @Test
+  void returnsNotFoundForUnknownPlayer() throws Exception {
+    mockMvc.perform(get("/api/players/99999")).andExpect(status().isNotFound());
   }
 }
