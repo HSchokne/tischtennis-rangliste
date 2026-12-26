@@ -1,0 +1,8 @@
+package com.example.ranking.repository;
+
+import com.example.ranking.domain.Player;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PlayerRepository extends JpaRepository<Player, Long>{
+    
+}
