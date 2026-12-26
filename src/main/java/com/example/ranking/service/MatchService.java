@@ -1,0 +1,57 @@
+package com.example.ranking.service;
+
+import com.example.ranking.domain.Match;
+import com.example.ranking.domain.Player;
+import com.example.ranking.domain.SetScore;
+import com.example.ranking.domain.SetValidator;
+import com.example.ranking.dto.CreateMatchRequest;
+import com.example.ranking.dto.MatchResponse;
+import com.example.ranking.repository.MatchRepository;
+import com.example.ranking.repository.PlayerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class MatchService {
+
+  private final MatchRepository matchRepository;
+  private final PlayerRepository playerRepository;
+  private final SetValidator setValidator = new SetValidator();
+
+  public MatchService(MatchRepository matchRepository, PlayerRepository playerRepository) {
+    this.matchRepository = matchRepository;
+    this.playerRepository = playerRepository;
+  }
+
+  @Transactional
+  public MatchResponse create(CreateMatchRequest request) {
+    if (request.playerAId().equals(request.playerBId())) {
+      throw new InvalidMatchException("A player cannot play against themselves");
+    }
+    if (!setValidator.isValidMatch(request.sets())) {
+      throw new InvalidMatchException("Set scores do not form a valid match");
+    }
+
+    Player playerA = findPlayer(request.playerAId());
+    Player playerB = findPlayer(request.playerBId());
+    Player winner = findWinner(playerA, playerB, request.sets());
+
+    Match match = new Match(playerA, playerB, winner, request.playedAt());
+    request.sets().forEach(match::addSet);
+    return MatchResponse.from(matchRepository.save(match));
+  }
+
+  private Player findPlayer(Long id) {
+    return playerRepository.findById(id).orElseThrow(() -> new PlayerNotFoundException(id));
+  }
+
+  private Player findWinner(Player playerA, Player playerB, List<SetScore> sets) {
+    if (sets.getLast().pointsA() > sets.getLast().pointsB()) {
+      return playerA;
+    } else {
+      return playerB;
+    }
+  }
+}
