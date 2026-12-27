@@ -18,6 +18,7 @@ import java.time.Instant;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -84,12 +85,45 @@ class MatchApiTest {
 
   @Test
   void rejectsUnknownOpponent() throws Exception {
-    createMatch(aliceId, 99999L, PLAYED_AT, VALID_SETS)
-        .andExpect(status().isNotFound());
+    createMatch(aliceId, 99999L, PLAYED_AT, VALID_SETS).andExpect(status().isNotFound());
   }
 
   @Test
   void rejectsFutureDate() throws Exception {
     createMatch(aliceId, bobId, PLAYED_AT_FUTURE, VALID_SETS).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void listsOnlyMatchesOfPlayerNewestFirst() throws Exception {
+    Long carolId = playerRepository.save(new Player("Carol", Instant.now())).getId();
+    createMatch(aliceId, bobId, "2026-12-20T18:00:00Z", VALID_SETS);
+    createMatch(bobId, aliceId, "2026-12-21T18:00:00Z", VALID_SETS);
+    createMatch(bobId, carolId, "2026-12-22T18:00:00Z", VALID_SETS);
+
+    mockMvc
+        .perform(get("/api/matches").param("playerId", aliceId.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[0].playerAId").value(bobId))
+        .andExpect(jsonPath("$[1].playerAId").value(aliceId));
+  }
+
+  @Test
+  void listsAllMatches() throws Exception {
+    createMatch(aliceId, bobId, "2026-12-20T18:00:00Z", VALID_SETS);
+    createMatch(bobId, aliceId, "2026-12-21T18:00:00Z", VALID_SETS);
+    createMatch(bobId, aliceId, "2026-12-22T18:00:00Z", VALID_SETS);
+
+    mockMvc
+        .perform(get("/api/matches"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(3));
+  }
+
+  @Test
+  void rejectsUnknownPlayerMatches() throws Exception {
+    mockMvc
+        .perform(get("/api/matches").param("playerId", String.valueOf(99999)))
+        .andExpect(status().isNotFound());
   }
 }

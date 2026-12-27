@@ -8,6 +8,7 @@ import com.example.ranking.dto.CreateMatchRequest;
 import com.example.ranking.dto.MatchResponse;
 import com.example.ranking.repository.MatchRepository;
 import com.example.ranking.repository.PlayerRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,8 @@ import java.util.List;
 
 @Service
 public class MatchService {
+
+  private static final Sort NEWEST_FIRST = Sort.by("playedAt", "id").descending();
 
   private final MatchRepository matchRepository;
   private final PlayerRepository playerRepository;
@@ -53,5 +56,17 @@ public class MatchService {
     } else {
       return playerB;
     }
+  }
+
+  @Transactional(readOnly = true)
+  public List<MatchResponse> list(Long playerId) {
+    List<Match> matches;
+    if (playerId == null) {
+      matches = matchRepository.findAll(NEWEST_FIRST);
+    } else {
+      Player player = findPlayer(playerId);
+      matches = matchRepository.findByPlayerAOrPlayerB(player, player, NEWEST_FIRST);
+    }
+    return matches.stream().map(MatchResponse::from).toList();
   }
 }

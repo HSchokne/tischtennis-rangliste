@@ -1,6 +1,13 @@
 package com.example.ranking.repository;
 
 import com.example.ranking.domain.Match;
+import com.example.ranking.domain.Player;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface MatchRepository extends JpaRepository<Match, Long> {}
+import java.util.List;
+
+public interface MatchRepository extends JpaRepository<Match, Long> {
+
+    List<Match> findByPlayerAOrPlayerB(Player playerA, Player playerB, Sort sort);
+}
