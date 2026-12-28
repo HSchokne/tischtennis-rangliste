@@ -36,6 +36,10 @@ public class Player {
     this.rating = INITIAL_RATING;
   }
 
+  public void changeRating(int change) {
+    rating += change;
+  }
+
   public Long getId() {
     return id;
   }

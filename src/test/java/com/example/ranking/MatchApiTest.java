@@ -126,4 +126,22 @@ class MatchApiTest {
         .perform(get("/api/matches").param("playerId", String.valueOf(99999)))
         .andExpect(status().isNotFound());
   }
+
+  @Test
+  void updatesRankingsOfBothPlayers() throws Exception {
+    createMatch(aliceId, bobId, "2026-12-20T18:00:00Z", VALID_SETS)
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.ratingChangeA").value(16))
+        .andExpect(jsonPath("$.ratingChangeB").value(-16));
+
+    mockMvc
+        .perform(get("/api/players/{id}", aliceId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(1016));
+
+    mockMvc
+        .perform(get("/api/players/{id}", bobId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(984));
+  }
 }

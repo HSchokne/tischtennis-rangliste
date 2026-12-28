@@ -49,6 +49,10 @@ public class Match {
     sets.add(new MatchSet(this, sets.size() + 1, score));
   }
 
+  public void setRatingChangeA(int ratingChangeA) {
+    this.ratingChangeA = ratingChangeA;
+  }
+
   public List<MatchSet> getSets() {
     return List.copyOf(sets);
   }

@@ -1,9 +1,6 @@
 package com.example.ranking.service;
 
-import com.example.ranking.domain.Match;
-import com.example.ranking.domain.Player;
-import com.example.ranking.domain.SetScore;
-import com.example.ranking.domain.SetValidator;
+import com.example.ranking.domain.*;
 import com.example.ranking.dto.CreateMatchRequest;
 import com.example.ranking.dto.MatchResponse;
 import com.example.ranking.repository.MatchRepository;
@@ -22,6 +19,7 @@ public class MatchService {
   private final MatchRepository matchRepository;
   private final PlayerRepository playerRepository;
   private final SetValidator setValidator = new SetValidator();
+  private final EloCalculator eloCalculator = new EloCalculator();
 
   public MatchService(MatchRepository matchRepository, PlayerRepository playerRepository) {
     this.matchRepository = matchRepository;
@@ -43,6 +41,14 @@ public class MatchService {
 
     Match match = new Match(playerA, playerB, winner, request.playedAt());
     request.sets().forEach(match::addSet);
+
+    boolean aWins = winner.getId().equals(playerA.getId());
+    int ratingChangeA =
+        eloCalculator.ratingChangeA(playerA.getRating(), playerB.getRating(), aWins);
+    match.setRatingChangeA(ratingChangeA);
+    playerA.changeRating(ratingChangeA);
+    playerB.changeRating(-ratingChangeA);
+
     return MatchResponse.from(matchRepository.save(match));
   }
 
