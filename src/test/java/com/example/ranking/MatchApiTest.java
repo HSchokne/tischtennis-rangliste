@@ -144,4 +144,30 @@ class MatchApiTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.rating").value(984));
   }
+
+  @Test
+  void recalculatesLaterMatchesWhenMatchIsBackdated() throws Exception {
+    createMatch(aliceId, bobId, "2026-12-22T18:00:00Z", VALID_SETS)
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.ratingChangeA").value(16));
+    createMatch(bobId, aliceId, "2026-12-20T18:00:00Z", VALID_SETS)
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.ratingChangeA").value(16));
+
+    mockMvc
+        .perform(get("/api/matches"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].playerAId").value(aliceId))
+        .andExpect(jsonPath("$[0].ratingChangeA").value(17));
+
+    mockMvc
+        .perform(get("/api/players/{id}", aliceId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(1001));
+
+    mockMvc
+        .perform(get("/api/players/{id}", bobId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(999));
+  }
 }

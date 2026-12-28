@@ -14,6 +14,7 @@ import java.util.List;
 @Service
 public class MatchService {
 
+  private static final Sort OLDEST_FIRST = Sort.by("playedAt", "id");
   private static final Sort NEWEST_FIRST = Sort.by("playedAt", "id").descending();
 
   private final MatchRepository matchRepository;
@@ -42,14 +43,31 @@ public class MatchService {
     Match match = new Match(playerA, playerB, winner, request.playedAt());
     request.sets().forEach(match::addSet);
 
-    boolean aWins = winner.getId().equals(playerA.getId());
+    matchRepository.save(match);
+
+    List<Match> laterMatches =
+        matchRepository.findByPlayedAtAfter(match.getPlayedAt(), OLDEST_FIRST);
+    laterMatches.forEach(this::undoRatingChange);
+    applyRatingChange(match);
+    laterMatches.forEach(this::applyRatingChange);
+
+    return MatchResponse.from(match);
+  }
+
+  private void undoRatingChange(Match match) {
+    match.getPlayerA().changeRating(-match.getRatingChangeA());
+    match.getPlayerB().changeRating(match.getRatingChangeA());
+  }
+
+  private void applyRatingChange(Match match) {
+    Player playerA = match.getPlayerA();
+    Player playerB = match.getPlayerB();
+    boolean aWins = match.getWinner().getId().equals(playerA.getId());
     int ratingChangeA =
         eloCalculator.ratingChangeA(playerA.getRating(), playerB.getRating(), aWins);
     match.setRatingChangeA(ratingChangeA);
     playerA.changeRating(ratingChangeA);
     playerB.changeRating(-ratingChangeA);
-
-    return MatchResponse.from(matchRepository.save(match));
   }
 
   private Player findPlayer(Long id) {
