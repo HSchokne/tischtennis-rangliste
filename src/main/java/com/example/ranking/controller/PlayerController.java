@@ -1,7 +1,9 @@
 package com.example.ranking.controller;
 
 import com.example.ranking.dto.CreatePlayerRequest;
+import com.example.ranking.dto.HeadToHeadResponse;
 import com.example.ranking.dto.PlayerResponse;
+import com.example.ranking.service.MatchService;
 import com.example.ranking.service.PlayerService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +16,11 @@ import java.net.URI;
 public class PlayerController {
 
   private final PlayerService playerService;
+  private final MatchService matchService;
 
-  public PlayerController(PlayerService playerService) {
+  public PlayerController(PlayerService playerService, MatchService matchService) {
     this.playerService = playerService;
+    this.matchService = matchService;
   }
 
   @PostMapping
@@ -28,5 +32,10 @@ public class PlayerController {
   @GetMapping("/{id}")
   public PlayerResponse get(@PathVariable Long id) {
     return playerService.get(id);
+  }
+
+  @GetMapping("/{id}/head-to-head/{opponentId}")
+  public HeadToHeadResponse getHeadToHead(@PathVariable Long id, @PathVariable Long opponentId) {
+    return matchService.headToHead(id, opponentId);
   }
 }

@@ -2,6 +2,7 @@ package com.example.ranking.service;
 
 import com.example.ranking.domain.*;
 import com.example.ranking.dto.CreateMatchRequest;
+import com.example.ranking.dto.HeadToHeadResponse;
 import com.example.ranking.dto.MatchResponse;
 import com.example.ranking.repository.MatchRepository;
 import com.example.ranking.repository.PlayerRepository;
@@ -92,5 +93,16 @@ public class MatchService {
       matches = matchRepository.findByPlayerAOrPlayerB(player, player, NEWEST_FIRST);
     }
     return matches.stream().map(MatchResponse::from).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public HeadToHeadResponse headToHead(Long playerId, Long opponentId) {
+    Player player = findPlayer(playerId);
+    Player opponent = findPlayer(opponentId);
+    List<Match> matches =
+        matchRepository.findByPlayerAAndPlayerBOrPlayerAAndPlayerB(
+            player, opponent, opponent, player);
+    long wins = matches.stream().filter(match -> match.getWinner().getId().equals(playerId)).count();
+    return new HeadToHeadResponse(playerId, opponentId, wins, matches.size() - wins);
   }
 }

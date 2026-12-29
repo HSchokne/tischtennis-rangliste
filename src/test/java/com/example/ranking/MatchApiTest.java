@@ -41,6 +41,7 @@ class MatchApiTest {
   private final PlayerRepository playerRepository;
   private Long aliceId;
   private Long bobId;
+  private Long carolId;
 
   @Autowired
   MatchApiTest(MockMvc mockMvc, PlayerRepository playerRepository) {
@@ -52,6 +53,7 @@ class MatchApiTest {
   void createPlayers() {
     aliceId = playerRepository.save(new Player("Alice", Instant.now())).getId();
     bobId = playerRepository.save(new Player("Bob", Instant.now())).getId();
+    carolId = playerRepository.save(new Player("Carol", Instant.now())).getId();
   }
 
   @Test
@@ -95,7 +97,6 @@ class MatchApiTest {
 
   @Test
   void listsOnlyMatchesOfPlayerNewestFirst() throws Exception {
-    Long carolId = playerRepository.save(new Player("Carol", Instant.now())).getId();
     createMatch(aliceId, bobId, "2026-12-20T18:00:00Z", VALID_SETS);
     createMatch(bobId, aliceId, "2026-12-21T18:00:00Z", VALID_SETS);
     createMatch(bobId, carolId, "2026-12-22T18:00:00Z", VALID_SETS);
@@ -169,5 +170,32 @@ class MatchApiTest {
         .perform(get("/api/players/{id}", bobId))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.rating").value(999));
+  }
+
+  @Test
+  void countsHeadToHeadWins() throws Exception {
+    createMatch(aliceId, bobId, "2026-12-20T18:00:00Z", VALID_SETS);
+    createMatch(aliceId, bobId, "2026-12-21T18:00:00Z", VALID_SETS);
+    createMatch(bobId, aliceId, "2026-12-22T18:00:00Z", VALID_SETS);
+    createMatch(aliceId, carolId, "2026-12-21T18:00:00Z", VALID_SETS);
+
+    mockMvc
+        .perform(get("/api/players/{id}/head-to-head/{opponentId}", aliceId, bobId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.wins").value(2))
+        .andExpect(jsonPath("$.losses").value(1));
+
+    mockMvc
+        .perform(get("/api/players/{id}/head-to-head/{opponentId}", bobId, aliceId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.wins").value(1))
+        .andExpect(jsonPath("$.losses").value(2));
+  }
+
+  @Test
+  void rejectsUnknownOpponentInHeadToHead() throws Exception {
+    mockMvc
+        .perform(get("/api/players/{id}/head-to-head/{opponentId}", aliceId, 99999))
+        .andExpect(status().isNotFound());
   }
 }
