@@ -9,10 +9,9 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
 
-	@Bean
-	@ServiceConnection
-	MariaDBContainer mariaDbContainer() {
-		return new MariaDBContainer(DockerImageName.parse("mariadb:12.3"));
-	}
-
+  @Bean
+  @ServiceConnection
+  MariaDBContainer mariaDbContainer() {
+    return new MariaDBContainer(DockerImageName.parse("mariadb:12.3"));
+  }
 }

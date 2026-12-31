@@ -1,7 +1,6 @@
 package com.example.ranking.dto;
 
 import com.example.ranking.domain.Player;
-
 import java.time.Instant;
 
 public record PlayerResponse(Long id, String name, int rating, Instant createdAt) {

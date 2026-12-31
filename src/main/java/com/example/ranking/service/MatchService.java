@@ -1,6 +1,11 @@
 package com.example.ranking.service;
 
-import com.example.ranking.domain.*;
+import java.util.List;
+import com.example.ranking.domain.EloCalculator;
+import com.example.ranking.domain.Match;
+import com.example.ranking.domain.Player;
+import com.example.ranking.domain.SetScore;
+import com.example.ranking.domain.SetValidator;
 import com.example.ranking.dto.CreateMatchRequest;
 import com.example.ranking.dto.HeadToHeadResponse;
 import com.example.ranking.dto.MatchResponse;
@@ -9,8 +14,6 @@ import com.example.ranking.repository.PlayerRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class MatchService {
@@ -102,7 +105,8 @@ public class MatchService {
     List<Match> matches =
         matchRepository.findByPlayerAAndPlayerBOrPlayerAAndPlayerB(
             player, opponent, opponent, player);
-    long wins = matches.stream().filter(match -> match.getWinner().getId().equals(playerId)).count();
+    long wins =
+        matches.stream().filter(match -> match.getWinner().getId().equals(playerId)).count();
     return new HeadToHeadResponse(playerId, opponentId, wins, matches.size() - wins);
   }
 }

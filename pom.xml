@@ -11,8 +11,8 @@
 	<groupId>com.example</groupId>
 	<artifactId>ranking</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>Table Tennis Ranking</name>
+	<description>REST API for table tennis matches and Elo rankings</description>
 	<url/>
 	<licenses>
 		<license/>

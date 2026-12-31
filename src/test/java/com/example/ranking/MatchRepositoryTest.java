@@ -1,20 +1,19 @@
 package com.example.ranking;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.example.ranking.domain.Match;
 import com.example.ranking.domain.Player;
 import com.example.ranking.domain.SetScore;
 import com.example.ranking.repository.MatchRepository;
 import com.example.ranking.repository.PlayerRepository;
 import jakarta.persistence.EntityManager;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest

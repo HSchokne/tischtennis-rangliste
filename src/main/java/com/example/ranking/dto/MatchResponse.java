@@ -2,7 +2,6 @@ package com.example.ranking.dto;
 
 import com.example.ranking.domain.Match;
 import com.example.ranking.domain.SetScore;
-
 import java.time.Instant;
 import java.util.List;
 

@@ -2,11 +2,10 @@ package com.example.ranking.repository;
 
 import com.example.ranking.domain.Match;
 import com.example.ranking.domain.Player;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MatchRepository extends JpaRepository<Match, Long> {
 
